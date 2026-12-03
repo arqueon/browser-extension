@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from '../../hooks/use-toast.ts';
 import { getCollections } from '../lib/actions/collections.ts';
 import {
+  ensureLinkCollection,
   getLinkByUrl,
   postLink,
   rememberSavedLink,
@@ -219,10 +220,30 @@ const BookmarkForm = ({ onManageTags }: BookmarkFormProps) => {
       );
     },
     onSuccess: async (response, values) => {
-      const saved = response?.data?.response as ExistingLink | undefined;
+      let saved = response?.data?.response as ExistingLink | undefined;
       if (saved && config) {
+        try {
+          saved = await ensureLinkCollection(
+            config.baseUrl,
+            config.apiKey,
+            saved
+          );
+        } catch (error) {
+          console.warn('Could not reload the saved link details', error);
+        }
         await rememberSavedLink(config.baseUrl, saved);
         setExistingLink(saved);
+        // The popup stays open in edit mode: sync the form with what
+        // Linkwarden stored (collection ids, created tags) so the next
+        // update sends a complete payload.
+        form.reset({
+          url: saved.url || values.url,
+          name: saved.name || values.name,
+          collection: saved.collection ?? values.collection,
+          tags: saved.tags ?? values.tags ?? [],
+          description: saved.description ?? values.description,
+          image: undefined,
+        });
       }
       if (values.url) await recordTagUsage(values.tags ?? [], values.url);
       setBadgeExists(tabInfo?.id, true);

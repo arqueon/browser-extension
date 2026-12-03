@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   buildUpdateLinkPayload,
+  ensureLinkCollection,
   getLinkById,
   getLinkByUrl,
 } from '../src/@/lib/actions/links.ts';
@@ -142,5 +143,61 @@ describe('existing link hydration', () => {
     await expect(
       getLinkById('https://links.example.org', 'access.token', 42)
     ).rejects.toThrow('Linkwarden returned incomplete link details');
+  });
+});
+
+describe('saved link collection sync', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps a saved link that already carries collection ids', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const saved = {
+      id: 42,
+      url: 'https://example.com/article',
+      name: 'Article',
+      collection: { id: 7, ownerId: 3, name: 'Unorganized' },
+    };
+
+    await expect(
+      ensureLinkCollection('https://links.example.org', 'access.token', saved)
+    ).resolves.toBe(saved);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('reloads a just-saved link whose response lacks collection ids', async () => {
+    const fullLink = {
+      id: 42,
+      url: 'https://example.com/article',
+      name: 'Article',
+      collection: { id: 7, ownerId: 3, name: 'Unorganized' },
+      tags: [{ id: 9, name: 'games' }],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ response: fullLink }),
+      }))
+    );
+
+    const hydrated = await ensureLinkCollection(
+      'https://links.example.org',
+      'access.token',
+      { ...fullLink, collection: { name: 'Unorganized' } }
+    );
+
+    expect(hydrated).toEqual(fullLink);
+    // The follow-up update (adding a tag without closing the popup) must
+    // now carry the numeric collection ids Linkwarden requires.
+    expect(
+      buildUpdateLinkPayload(42, {
+        url: hydrated.url,
+        name: hydrated.name,
+        description: '',
+        collection: hydrated.collection,
+        tags: [...(hydrated.tags ?? []), { name: 'blender' }],
+      }).collection
+    ).toEqual({ id: 7, ownerId: 3 });
   });
 });

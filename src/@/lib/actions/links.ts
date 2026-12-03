@@ -224,6 +224,26 @@ export async function getLinkById(
   return link;
 }
 
+/**
+ * Returns the saved link with its collection id and ownerId, re-reading it
+ * from Linkwarden when the create/update response omits them. The popup keeps
+ * editing the same form after a save, and the next update needs both ids.
+ */
+export async function ensureLinkCollection(
+  baseUrl: string,
+  apiKey: string,
+  link: ExistingLink
+): Promise<ExistingLink> {
+  if (
+    typeof link.collection?.id === 'number' &&
+    typeof link.collection.ownerId === 'number'
+  ) {
+    return link;
+  }
+
+  return await getLinkById(baseUrl, apiKey, link.id);
+}
+
 export async function deleteLinkFetch(
   baseUrl: string,
   id: number,
