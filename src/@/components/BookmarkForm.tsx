@@ -15,7 +15,10 @@ import {
 } from '../lib/actions/links.ts';
 import { getShouldUseTagSearch, getTags } from '../lib/actions/tags.ts';
 import { getConfig } from '../lib/config.ts';
-import { ExistingLink } from '../lib/link-utils.ts';
+import {
+  ExistingLink,
+  resolveUnorganizedCollection,
+} from '../lib/link-utils.ts';
 import { dedupeTags, TagOption } from '../lib/tag-utils.ts';
 import {
   getTagSuggestions,
@@ -368,7 +371,10 @@ const BookmarkForm = ({ onManageTags }: BookmarkFormProps) => {
                         ownerId: collection.ownerId,
                         name: collection.name,
                       }
-                    : { name: 'Unorganized' }
+                    : resolveUnorganizedCollection(
+                        collectionsQuery.data,
+                        existingLink?.collection?.ownerId
+                      )
                 );
               }}
             >

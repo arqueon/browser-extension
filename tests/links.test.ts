@@ -8,6 +8,7 @@ import {
 import {
   ExistingLink,
   findExactLinkByUrl,
+  resolveUnorganizedCollection,
 } from '../src/@/lib/link-utils.ts';
 
 vi.mock('webextension-polyfill', () => ({ default: {} }));
@@ -199,5 +200,35 @@ describe('saved link collection sync', () => {
         tags: [...(hydrated.tags ?? []), { name: 'blender' }],
       }).collection
     ).toEqual({ id: 7, ownerId: 3 });
+  });
+});
+
+describe('Unorganized collection choice', () => {
+  const collections = [
+    { id: 4, ownerId: 3, name: 'Research', parentId: null },
+    { id: 5, ownerId: 3, name: 'Unorganized', parentId: 4 },
+    { id: 7, ownerId: 3, name: 'Unorganized', parentId: null },
+    { id: 8, ownerId: 9, name: 'Unorganized', parentId: null },
+  ];
+
+  it('maps the picker choice to the root Unorganized collection', () => {
+    expect(resolveUnorganizedCollection(collections, 3)).toEqual({
+      id: 7,
+      ownerId: 3,
+      name: 'Unorganized',
+    });
+  });
+
+  it("prefers the link owner's Unorganized collection", () => {
+    expect(resolveUnorganizedCollection(collections, 9)).toMatchObject({
+      id: 8,
+      ownerId: 9,
+    });
+  });
+
+  it('keeps the name-only placeholder when Linkwarden has none yet', () => {
+    expect(resolveUnorganizedCollection([collections[0]])).toEqual({
+      name: 'Unorganized',
+    });
   });
 });

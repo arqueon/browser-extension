@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5 — 2026-12-03
+
+- Fix "Could not save — expected number, received undefined [collection, id]"
+  when updating a link right after saving it without closing the popup. The
+  form now syncs with the link Linkwarden stored (collection ids, created
+  tags) as soon as the save succeeds.
+- Choosing "Unorganized" for a saved link now resolves to Linkwarden's real
+  Unorganized collection, so the update carries its numeric ids.
+- Firefox: ships the 0.1.4 changes (no Firefox-specific changes there).
+
 ## 0.1.4 — 2026-11-22
 
 - Chrome Web Store compliance: move `tabs` from required to
