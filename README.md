@@ -122,7 +122,7 @@ When reviewing the AMO source archive, use the self-contained instructions in
 Tagwarden `0.1.3` is the current public Firefox release on
 [Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/tagwarden-tags-for-linkwarden/),
 and `0.1.4` is published on the Chrome Web Store. Version `0.1.5` was
-submitted to Mozilla Add-ons for review on 2026-12-03.
+submitted to both stores for review on 2026-12-03.
 Chrome-family browsers and Firefox are the v1 targets; the legacy upstream
 Safari project is not part of the release package.
 
