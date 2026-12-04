@@ -358,7 +358,7 @@ if (!state.steps.versionCreated) {
         compatibility: ['firefox', 'android'],
         release_notes: {
           'en-US':
-            'Removes unintended horizontal and vertical scrollbar tracks from the compact Save/Edit popup while preserving wheel, touch, and keyboard scrolling.',
+            'Fixes "Could not save — expected number, received undefined [collection, id]" when updating a link right after saving it without closing the popup, and when moving a saved link back to Unorganized.',
         },
       }
     );
